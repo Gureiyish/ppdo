@@ -20,10 +20,34 @@
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; min-width: 360px; min-height: 100vh; }
+html, body, #root { width: 100%; max-width: 100%; }
+html { overflow-x: hidden; }
+body { margin: 0; min-width: 320px; min-height: 100vh; overflow-x: hidden; -webkit-text-size-adjust: 100%; }
 button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
 h1, h2, h3 { font-family: "Segoe UI", "Arial", sans-serif; }
+.touch-target { min-height: 44px; }
+@media (max-width: 639px) {
+  body { font-size: 14px; }
+  [class~="modal-enter"] {
+    max-height: calc(100dvh - 16px);
+    border-radius: 14px;
+  }
+  [class~="modal-enter"] > header { padding-inline: 16px; }
+  [class~="modal-enter"] > div { padding-inline: 16px; }
+  [class~="toast-enter"] {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    max-width: none;
+  }
+  input, select, textarea { font-size: 16px; }
+  table { font-size: 12px; }
+  [class~="overflow-x-auto"] {
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+  }
+}
 [class~="text-[9px]"] { font-size: 10px !important; }
 [class~="text-[10px]"] { font-size: 11px !important; }
 [class~="text-[11px]"] { font-size: 12px !important; }
