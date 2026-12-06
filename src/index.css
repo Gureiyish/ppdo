@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@theme {
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.3125rem;
+  --text-2xl: 1.5625rem;
+  --text-3xl: 1.9375rem;
+}
+
+:root {
+  font-family: "Segoe UI", "Arial", sans-serif;
+  color: #1e293b;
+  background: #f4f6fa;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  font-variant-numeric: tabular-nums;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 360px; min-height: 100vh; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+h1, h2, h3 { font-family: "Segoe UI", "Arial", sans-serif; }
+[class~="text-[9px]"] { font-size: 10px !important; }
+[class~="text-[10px]"] { font-size: 11px !important; }
+[class~="text-[11px]"] { font-size: 12px !important; }
+[class~="text-[12px]"] { font-size: 13px !important; }
+[class~="text-[13px]"] { font-size: 14px !important; }
+[class~="text-[14px]"] { font-size: 15px !important; }
+.toast-enter { animation: toast-in 180ms ease-out both; }
+.modal-enter { animation: modal-in 180ms ease-out both; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .rounded-xl.border, .rounded-2xl.border {
+    transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+  }
+  .rounded-xl.border:hover, .rounded-2xl.border:hover {
+    transform: translateY(-2px);
+    border-color: #bfdbfe;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, .08);
+  }
+}
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(8px) scale(.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; scroll-behavior: auto !important; }
+}
