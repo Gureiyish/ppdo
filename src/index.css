@@ -29,8 +29,16 @@ h1, h2, h3 { font-family: "Segoe UI", "Arial", sans-serif; }
 .touch-target { min-height: 44px; }
 @media (max-width: 639px) {
   body { font-size: 14px; }
+  button, [role="button"] { touch-action: manipulation; }
+  .mobile-drawer { padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+  header.sticky { padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
+  h1 { overflow-wrap: anywhere; }
+  .touch-target { min-width: 44px; align-items: center; justify-content: center; }
+  [class~="overflow-x-auto"] {
+    overscroll-behavior-inline: contain;
+  }
   [class~="modal-enter"] {
-    max-height: calc(100dvh - 16px);
+    max-height: calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
     border-radius: 14px;
   }
   [class~="modal-enter"] > header { padding-inline: 16px; }

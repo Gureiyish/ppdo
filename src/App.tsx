@@ -4,7 +4,7 @@ import {
   History, Landmark,
   Check, CheckCircle2, ChevronDown, ChevronRight, ClipboardCheck, Clock3, Mail,
   FileCheck2, FilePlus2, FileText, Filter, Flag, FolderOpen, Info, LayoutDashboard, LogOut,
-  ListChecks, LockKeyhole, Plus, Search, Settings2, ShieldCheck, Sparkles, Users,
+  ListChecks, LockKeyhole, Menu, Plus, Search, Settings2, ShieldCheck, Sparkles, Users,
   TrendingUp, Upload, X, XCircle,
 } from "lucide-react";
 
@@ -319,6 +319,7 @@ function App() {
   const [search, setSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState("All statuses");
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [readAuditCount, setReadAuditCount] = useState(() => data.audit.length);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [liveDemoActive, setLiveDemoActive] = useState(false);
@@ -365,6 +366,7 @@ function App() {
   };
   const changePage = (next: Page) => {
     setPage(next);
+    setMobileMenuOpen(false);
     setSearch("");
     setFilterStatus(next === "Needs review" ? "Pending Review" : "All statuses");
     logAction("Opened workspace page", next);
@@ -690,8 +692,33 @@ function App() {
         </div>
       </aside>
 
+      {mobileMenuOpen && <div className="fixed inset-0 z-40 lg:hidden">
+        <button aria-label="Close navigation" onClick={() => setMobileMenuOpen(false)} className="absolute inset-0 bg-slate-950/45 backdrop-blur-[1px]" />
+        <aside className="mobile-drawer absolute inset-y-0 left-0 flex w-[min(86vw,300px)] flex-col border-r border-slate-200 bg-white px-4 py-5 shadow-2xl">
+          <div className="mb-6 flex items-center justify-between">
+            <button onClick={() => { setPage(firstPageByRole[role]); setMobileMenuOpen(false); }} className="flex items-center gap-3 text-left">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full border border-blue-100 bg-blue-50 text-[#1D4ED8]"><Landmark size={19} /></span>
+              <span><span className="block text-[14px] font-bold tracking-tight text-slate-900">PPDO</span><span className="mt-0.5 block text-[10px] text-slate-500">Design Management System</span></span>
+            </button>
+            <button aria-label="Close navigation" onClick={() => setMobileMenuOpen(false)} className="touch-target rounded-lg p-2 text-slate-500 hover:bg-slate-100"><X size={20} /></button>
+          </div>
+          <nav className="space-y-1 overflow-y-auto">
+            {navigation.map(({ label, title, icon: Icon, badge }) => {
+              const badgeCount = badge === "pendingDesigns" ? pendingDesigns.length : badge === "pendingVariances" ? pendingVariances.length : 0;
+              return <button key={label} onClick={() => changePage(label)} className={`flex min-h-11 w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13px] font-medium ${page === label ? "bg-[#1D4ED8] text-white" : "text-slate-600 hover:bg-slate-100"}`}><Icon size={17} /><span className="flex-1">{title}</span>{badge && badgeCount > 0 && <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${page === label ? "bg-white/20" : "bg-amber-100 text-amber-800"}`}>{badgeCount}</span>}</button>;
+            })}
+          </nav>
+          <div className="mt-auto border-t border-slate-100 pt-4">
+            <label className="mb-3 block"><span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-wide text-slate-400">Switch portal</span><select aria-label="Switch portal" value={role} onChange={(event) => { const nextRole = portalRoles.find((item) => item === event.target.value); if (nextRole) changeRole(nextRole); setMobileMenuOpen(false); }} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-700">{portalRoles.map((item) => <option key={item} value={item}>{roleDisplay[item]}</option>)}</select></label>
+            <button onClick={() => { setShowResetConfirm(true); setMobileMenuOpen(false); notify("Reset confirmation opened"); }} className="touch-target flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-100"><Settings2 size={15} />Reset demo data</button>
+            <button onClick={() => { setRole("Public"); setPage("Public Landing"); setMobileMenuOpen(false); setNotificationsOpen(false); logAction("Logged out to role selection", roleDisplay[role]); notify("Returned to role selection"); }} className="touch-target flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-100"><LogOut size={15} />Log out</button>
+          </div>
+        </aside>
+      </div>}
+
       <main className="min-w-0 flex-1 lg:ml-[240px]">
         <header className="sticky top-0 z-20 flex min-h-[68px] items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 md:gap-4 md:px-7">
+          <button onClick={() => setMobileMenuOpen(true)} aria-label="Open navigation" className="touch-target shrink-0 rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden"><Menu size={20} /></button>
           <div className="hidden text-xs text-slate-400 sm:block">PPDO workspace <ChevronRight className="mx-1 inline" size={12} /> <span className="font-medium text-slate-700">{pageLabels[page]}</span></div>
           <div className="relative min-w-0 flex-1 sm:max-w-md"><label className="relative block"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search..." className="w-full rounded-full border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-xs outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100" /></label>
             {search.trim() && <div className="absolute left-0 right-0 top-full z-40 mt-2 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">{globalSearchResults.length ? globalSearchResults.map((item) => <button key={`${item.kind}-${item.id}`} onClick={() => { setSearch(""); if (item.kind === "design") { if (role === "Admin Reviewer") { setReviewTarget({ kind: "design", id: item.id }); setReviewComment(""); logAction("Opened design review from search", item.id); } else { setSelectedRecord(item.record); logAction("Opened design details from search", item.id); } } else { setReviewTarget({ kind: "variance", id: item.id }); setReviewComment(""); logAction("Opened variance details from search", item.id); } notify(`${item.id} opened`); }} className="flex w-full items-center gap-3 border-b border-slate-100 px-4 py-3 text-left last:border-0 hover:bg-slate-50"><span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-700">{item.kind === "design" ? <FileText size={15} /> : <ArrowLeftRight size={15} />}</span><span className="min-w-0 flex-1"><span className="block truncate text-xs font-semibold text-slate-800">{item.title}</span><span className="mt-1 block text-[10px] text-slate-400">{item.detail}</span></span></button>) : <div className="px-4 py-3 text-xs text-slate-500">No matching records</div>}</div>}
